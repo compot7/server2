@@ -23,7 +23,10 @@
                             <a class="nav-link" href="/contacts">Контакты</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/article/show">Articles</a>
+                            <a class="nav-link" href="/article">Articles</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/article/create">Create article</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav ms-auto">
