@@ -15,12 +15,20 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             <a class="nav-link" href="/about">О нас</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="/contacts">Контакты</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/signup">SignUp</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/auth/login">SignIn</a>
                         </li>
                     </ul>
                 </div>
