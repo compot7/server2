@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class ArticleController extends Controller
         $article->save();
 
         VeryLongJob::dispatch($article);
+        NewArticleEvent::dispatch($article);
 
         return redirect()->route('article.index');
     }
