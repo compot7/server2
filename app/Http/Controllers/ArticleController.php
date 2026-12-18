@@ -38,8 +38,10 @@ class ArticleController extends Controller
 
     public function show(Article $article)
     {
-        return view('articles.show', ['article' => $article]);
+        $comments = $article->comments()->latest()->get();
+        return view('articles.show', ['article' => $article, 'comments' => $comments]);
     }
+
 
     public function edit(Article $article)
     {
@@ -65,7 +67,9 @@ class ArticleController extends Controller
 
     public function destroy(Article $article)
     {
+        $article->comments()->delete();
         $article->delete();
         return redirect()->route('article.index');
     }
+
 }
