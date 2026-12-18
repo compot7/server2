@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ArticleMail;
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -36,6 +39,14 @@ class ArticleController extends Controller
         $article->shortDesc = $request->shortDesc ?? '';
         $article->desc = $request->desc;
         $article->save();
+
+        $moderators = User::whereHas('role', function ($query) {
+            $query->where('name', 'moderator');
+        })->pluck('email')->toArray();
+
+        $recipients = !empty($moderators) ? $moderators : [config('mail.from.address')];
+
+        Mail::to($recipients)->send(new ArticleMail($article));
 
         return redirect()->route('article.index');
     }

@@ -12,7 +12,7 @@ class UserSeeder extends Seeder
     {
         User::create([
             'name' => 'Moderator',
-            'email' => 'moderator@mail.ru',
+            'email' => 'kit223388223388@gmail.com',
             'password' => Hash::make('123456'),
             'role_id' => 1,
         ]);
