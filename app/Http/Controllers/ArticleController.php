@@ -54,7 +54,13 @@ class ArticleController extends Controller
     public function show(Article $article)
     {
         $this->authorize('view', $article);
-        $comments = $article->comments()->with('user')->latest()->get();
+
+        $comments = $article->comments()
+            ->where('accept', true)
+            ->with('user')
+            ->latest()
+            ->get();
+
         return view('articles.show', ['article' => $article, 'comments' => $comments]);
     }
 

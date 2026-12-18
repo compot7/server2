@@ -15,6 +15,41 @@ class CommentController extends Controller
         return view('comments.index', ['comments' => $comments]);
     }
 
+    public function moderation()
+    {
+        Gate::authorize('moderate-comments');
+
+        $comments = Comment::where('accept', false)
+            ->with(['article', 'user'])
+            ->latest()
+            ->paginate(10);
+
+        return view('comments.moderation', ['comments' => $comments]);
+    }
+
+    public function accept(Comment $comment)
+    {
+        Gate::authorize('moderate-comments');
+
+        $comment->accept = true;
+        $comment->save();
+
+        return redirect()
+            ->route('comment.moderation')
+            ->with('status', 'Комментарий принят и опубликован.');
+    }
+
+    public function reject(Comment $comment)
+    {
+        Gate::authorize('moderate-comments');
+
+        $comment->delete();
+
+        return redirect()
+            ->route('comment.moderation')
+            ->with('status', 'Комментарий отклонён и удалён.');
+    }
+
     public function create()
     {
         return redirect()->route('article.index');
@@ -33,9 +68,12 @@ class CommentController extends Controller
         $comment->text = $request->text;
         $comment->article_id = $request->article_id;
         $comment->user_id = Auth::id();
+        $comment->accept = false;
         $comment->save();
 
-        return redirect()->route('article.show', ['article' => $request->article_id]);
+        return redirect()
+            ->route('article.show', ['article' => $request->article_id])
+            ->with('status', 'Ваш комментарий добавлен и ожидает модерации.');
     }
 
     public function show(Comment $comment)

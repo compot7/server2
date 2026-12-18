@@ -23,6 +23,12 @@
         </div>
     </div>
 
+    @if (session('status'))
+        <div class="alert alert-info" style="max-width: 38rem;">
+            {{ session('status') }}
+        </div>
+    @endif
+
     <h4 class="mb-3">Добавить комментарий</h4>
     <form action="/comment" method="post" class="mb-4" style="max-width: 38rem;">
         @csrf

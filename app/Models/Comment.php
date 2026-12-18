@@ -14,6 +14,11 @@ class Comment extends Model
         'text',
         'article_id',
         'user_id',
+        'accept',
+    ];
+
+    protected $casts = [
+        'accept' => 'boolean',
     ];
 
     public function article()

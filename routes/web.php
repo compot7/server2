@@ -13,7 +13,18 @@ Route::get('/auth/login', [AuthController::class, 'login'])->name('login');
 Route::post('/auth/authenticate', [AuthController::class, 'authenticate']);
 Route::get('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-// Защищённые маршруты (только для авторизованных пользователей)
+// Модерация комментариев (только для модератора)
+Route::get('/comment/moderation', [CommentController::class, 'moderation'])
+    ->name('comment.moderation')
+    ->middleware('auth:sanctum');
+Route::patch('/comment/{comment}/accept', [CommentController::class, 'accept'])
+    ->name('comment.accept')
+    ->middleware('auth:sanctum');
+Route::delete('/comment/{comment}/reject', [CommentController::class, 'reject'])
+    ->name('comment.reject')
+    ->middleware('auth:sanctum');
+
+// Защищённые маршруты
 Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
 Route::resource('comment', CommentController::class)->middleware('auth:sanctum');
 

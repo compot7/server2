@@ -15,6 +15,7 @@ class CommentFactory extends Factory
             'text' => $this->faker->text(),
             'article_id' => Article::inRandomOrder()->first()?->id ?? Article::factory(),
             'user_id' => User::inRandomOrder()->first()?->id ?? User::factory(),
+            'accept' => true,
         ];
     }
 }

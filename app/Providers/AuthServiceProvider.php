@@ -28,6 +28,12 @@ class AuthServiceProvider extends ServiceProvider
             return null;
         });
 
+        Gate::define('moderate-comments', function (User $user) {
+            return $user->role && $user->role->name === 'moderator'
+                ? Response::allow()
+                : Response::deny('Модерировать комментарии может только модератор.');
+        });
+
         Gate::define('update-comment', function (User $user, Comment $comment) {
             return (int) $user->id === (int) $comment->user_id
                 ? Response::allow()

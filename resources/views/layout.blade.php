@@ -30,6 +30,11 @@
                                 <a class="nav-link" href="/article/create">Create article</a>
                             </li>
                         @endcan
+                        @can('moderate-comments')
+                            <li class="nav-item">
+                                <a class="nav-link" href="/comment/moderation">Модерация комментариев</a>
+                            </li>
+                        @endcan
                     </ul>
                     <ul class="navbar-nav ms-auto">
                         @guest
