@@ -15,11 +15,14 @@ class ArticleController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Article::class);
         return view('articles.create');
     }
 
     public function store(Request $request)
     {
+        $this->authorize('create', Article::class);
+
         $request->validate([
             'datePublic' => 'required',
             'title' => 'required',
@@ -42,14 +45,16 @@ class ArticleController extends Controller
         return view('articles.show', ['article' => $article, 'comments' => $comments]);
     }
 
-
     public function edit(Article $article)
     {
+        $this->authorize('update', $article);
         return view('articles.edit', ['article' => $article]);
     }
 
     public function update(Request $request, Article $article)
     {
+        $this->authorize('update', $article);
+
         $request->validate([
             'datePublic' => 'required',
             'title' => 'required',
@@ -67,9 +72,11 @@ class ArticleController extends Controller
 
     public function destroy(Article $article)
     {
+        $this->authorize('delete', $article);
+
         $article->comments()->delete();
         $article->delete();
+
         return redirect()->route('article.index');
     }
-
 }

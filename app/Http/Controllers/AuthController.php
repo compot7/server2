@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,10 +23,13 @@ class AuthController extends Controller
             'password' => 'required|min:6',
         ]);
 
+        $readerRoleId = Role::where('name', 'reader')->value('id') ?? 2;
+
         User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role_id' => $readerRoleId,
         ]);
 
         return redirect()->route('login');
@@ -58,7 +62,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         $request->user()?->tokens()->delete();
-        Auth::logout();
+        Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

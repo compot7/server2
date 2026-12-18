@@ -25,9 +25,11 @@
                         <li class="nav-item">
                             <a class="nav-link" href="/article">Articles</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/article/create">Create article</a>
-                        </li>
+                        @can('create', App\Models\Article::class)
+                            <li class="nav-item">
+                                <a class="nav-link" href="/article/create">Create article</a>
+                            </li>
+                        @endcan
                     </ul>
                     <ul class="navbar-nav ms-auto">
                         @guest
@@ -38,10 +40,10 @@
                                 <a class="nav-link" href="/auth/login">SignIn</a>
                             </li>
                         @endguest
-                    
+
                         @auth
                             <li class="nav-item">
-                                <span class="nav-link text-muted">{{ Auth::user()->name }}</span>
+                                <span class="nav-link text-muted">{{ Auth::user()->name }} ({{ Auth::user()->role->name ?? 'reader' }})</span>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="/auth/logout">LogOut</a>

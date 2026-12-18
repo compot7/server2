@@ -10,6 +10,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
+        $this->call([
+            RoleSeeder::class,
+            UserSeeder::class,
+        ]);
+
         Article::factory(10)
             ->has(Comment::factory()->count(3))
             ->create();

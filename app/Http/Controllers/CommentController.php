@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
@@ -42,11 +43,14 @@ class CommentController extends Controller
 
     public function edit(Comment $comment)
     {
+        Gate::authorize('manage-comments');
         return view('comments.edit', ['comment' => $comment]);
     }
 
     public function update(Request $request, Comment $comment)
     {
+        Gate::authorize('manage-comments');
+
         $request->validate([
             'title' => 'required',
             'text' => 'required',
@@ -61,6 +65,8 @@ class CommentController extends Controller
 
     public function destroy(Comment $comment)
     {
+        Gate::authorize('manage-comments');
+
         $articleId = $comment->article_id;
         $comment->delete();
 
