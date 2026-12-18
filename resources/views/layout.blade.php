@@ -48,6 +48,24 @@
                         @endguest
 
                         @auth
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Уведомления <span class="badge bg-primary">{{ Auth::user()->unreadNotifications->count() }}</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown">
+                                    @forelse (Auth::user()->unreadNotifications as $notification)
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('article.show', ['article' => $notification->data['article_id'], 'notify' => $notification->id]) }}">
+                                                {{ $notification->data['title'] }}
+                                            </a>
+                                        </li>
+                                    @empty
+                                        <li>
+                                            <span class="dropdown-item text-muted">Новых уведомлений нет</span>
+                                        </li>
+                                    @endforelse
+                                </ul>
+                            </li>
                             <li class="nav-item">
                                 <span class="nav-link text-muted">{{ Auth::user()->name }} ({{ Auth::user()->role->name ?? 'reader' }})</span>
                             </li>

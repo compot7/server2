@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
+use App\Models\User;
+use App\Notifications\NewArticleNotify;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
@@ -39,15 +43,34 @@ class ArticleController extends Controller
         $article->desc = $request->desc;
         $article->save();
 
+        $readers = User::where('id', '!=', Auth::id())
+            ->whereHas('role', function ($query) {
+                $query->where('name', 'reader');
+            })
+            ->get();
+
+        Notification::send($readers, new NewArticleNotify($article));
+
         VeryLongJob::dispatch($article);
         NewArticleEvent::dispatch($article);
 
         return redirect()->route('article.index');
     }
 
-    public function show(Article $article)
+    public function show(Request $request, Article $article)
     {
         $this->authorize('view', $article);
+
+        if ($request->filled('notify')) {
+            $notification = Auth::user()
+                ->unreadNotifications()
+                ->where('id', $request->notify)
+                ->first();
+
+            if ($notification) {
+                $notification->markAsRead();
+            }
+        }
 
         $comments = $article->comments()
             ->where('accept', true)
