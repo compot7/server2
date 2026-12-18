@@ -6,12 +6,18 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
 
-Route::resource('article', ArticleController::class);
-Route::resource('comment', CommentController::class);
+// Авторизация и регистрация
+Route::get('/auth/signup', [AuthController::class, 'create']);
+Route::post('/auth/registr', [AuthController::class, 'registration']);
+Route::get('/auth/login', [AuthController::class, 'login'])->name('login');
+Route::post('/auth/authenticate', [AuthController::class, 'authenticate']);
+Route::get('/auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
-Route::get('/signup', [AuthController::class, 'create']);
-Route::post('/auth/login', [AuthController::class, 'signUp']);
+// Защищённые маршруты (только для авторизованных пользователей)
+Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
+Route::resource('comment', CommentController::class)->middleware('auth:sanctum');
 
+// Публичные маршруты
 Route::get('/', [MainController::class, 'index']);
 Route::get('/gallery/{img}', [MainController::class, 'show']);
 

@@ -1,21 +1,32 @@
 @extends('layout')
 
 @section('content')
-    <form action="/auth/login" method="post">
+    <h4 class="mb-3">Регистрация</h4>
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="/auth/registr" method="post" style="max-width: 32rem;">
         @csrf
         <div class="mb-3">
-            <label for="exampleInputName" class="form-label">Name</label>
-            <input name="name" type="text" class="form-control" id="exampleInputName" placeholder="Enter your name">
+            <label for="inputName" class="form-label">Name</label>
+            <input name="name" type="text" class="form-control" id="inputName" value="{{ old('name') }}" placeholder="Enter your name">
         </div>
         <div class="mb-3">
-            <label for="exampleInputEmail1" class="form-label">Email address</label>
-            <input name="email" type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter email">
-            <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+            <label for="inputEmail" class="form-label">Email address</label>
+            <input name="email" type="email" class="form-control" id="inputEmail" value="{{ old('email') }}" placeholder="Enter email">
         </div>
         <div class="mb-3">
-            <label for="exampleInputPassword1" class="form-label">Password</label>
-            <input name="password" type="password" class="form-control" id="exampleInputPassword1" placeholder="Password">
+            <label for="inputPassword" class="form-label">Password</label>
+            <input name="password" type="password" class="form-control" id="inputPassword" placeholder="Password">
         </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
+        <button type="submit" class="btn btn-primary">Sign Up</button>
     </form>
 @endsection

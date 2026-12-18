@@ -30,12 +30,23 @@
                         </li>
                     </ul>
                     <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/signup">SignUp</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/auth/login">SignIn</a>
-                        </li>
+                        @guest
+                            <li class="nav-item">
+                                <a class="nav-link" href="/auth/signup">SignUp</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/auth/login">SignIn</a>
+                            </li>
+                        @endguest
+                    
+                        @auth
+                            <li class="nav-item">
+                                <span class="nav-link text-muted">{{ Auth::user()->name }}</span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/auth/logout">LogOut</a>
+                            </li>
+                        @endauth
                     </ul>
                 </div>
             </div>
