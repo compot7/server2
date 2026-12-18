@@ -9,6 +9,7 @@ class ArticleController extends Controller
 {
     public function index()
     {
+        $this->authorize('viewAny', Article::class);
         $articles = Article::latest()->paginate(5);
         return view('articles.index', ['articles' => $articles]);
     }
@@ -41,7 +42,8 @@ class ArticleController extends Controller
 
     public function show(Article $article)
     {
-        $comments = $article->comments()->latest()->get();
+        $this->authorize('view', $article);
+        $comments = $article->comments()->with('user')->latest()->get();
         return view('articles.show', ['article' => $article, 'comments' => $comments]);
     }
 

@@ -19,11 +19,6 @@ class User extends Authenticatable
         'role_id',
     ];
 
-    public function role()
-    {
-        return $this->belongsTo(Role::class);
-    }
-
     protected $hidden = [
         'password',
         'remember_token',
@@ -32,4 +27,14 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
 {
     public function index()
     {
-        $comments = Comment::latest()->paginate(10);
+        $comments = Comment::with(['article', 'user'])->latest()->paginate(10);
         return view('comments.index', ['comments' => $comments]);
     }
 
@@ -31,6 +32,7 @@ class CommentController extends Controller
         $comment->title = $request->title;
         $comment->text = $request->text;
         $comment->article_id = $request->article_id;
+        $comment->user_id = Auth::id();
         $comment->save();
 
         return redirect()->route('article.show', ['article' => $request->article_id]);
@@ -43,13 +45,13 @@ class CommentController extends Controller
 
     public function edit(Comment $comment)
     {
-        Gate::authorize('manage-comments');
+        Gate::authorize('update-comment', $comment);
         return view('comments.edit', ['comment' => $comment]);
     }
 
     public function update(Request $request, Comment $comment)
     {
-        Gate::authorize('manage-comments');
+        Gate::authorize('update-comment', $comment);
 
         $request->validate([
             'title' => 'required',
@@ -65,7 +67,7 @@ class CommentController extends Controller
 
     public function destroy(Comment $comment)
     {
-        Gate::authorize('manage-comments');
+        Gate::authorize('delete-comment', $comment);
 
         $articleId = $comment->article_id;
         $comment->delete();

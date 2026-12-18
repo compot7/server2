@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Article;
+use App\Models\Comment;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
 use Illuminate\Auth\Access\Response;
@@ -27,10 +28,16 @@ class AuthServiceProvider extends ServiceProvider
             return null;
         });
 
-        Gate::define('manage-comments', function (User $user) {
-            return $user->role && $user->role->name === 'moderator'
+        Gate::define('update-comment', function (User $user, Comment $comment) {
+            return (int) $user->id === (int) $comment->user_id
                 ? Response::allow()
-                : Response::deny('Редактировать и удалять комментарии может только модератор.');
+                : Response::deny('Редактировать комментарий может только его автор или модератор.');
+        });
+
+        Gate::define('delete-comment', function (User $user, Comment $comment) {
+            return (int) $user->id === (int) $comment->user_id
+                ? Response::allow()
+                : Response::deny('Удалять комментарий может только его автор или модератор.');
         });
     }
 }
