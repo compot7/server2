@@ -25,7 +25,13 @@ Route::delete('/comment/{comment}/reject', [CommentController::class, 'reject'])
     ->middleware('auth:sanctum');
 
 // Защищённые маршруты
-Route::resource('article', ArticleController::class)->middleware('auth:sanctum');
+Route::resource('article', ArticleController::class)
+    ->except(['show'])
+    ->middleware('auth:sanctum');
+Route::get('/article/{article}', [ArticleController::class, 'show'])
+    ->name('article.show')
+    ->middleware(['auth:sanctum', 'stat']);
+
 Route::resource('comment', CommentController::class)->middleware('auth:sanctum');
 
 // Публичные маршруты
