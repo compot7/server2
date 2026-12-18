@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ArticleMail;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -40,13 +38,7 @@ class ArticleController extends Controller
         $article->desc = $request->desc;
         $article->save();
 
-        $moderators = User::whereHas('role', function ($query) {
-            $query->where('name', 'moderator');
-        })->pluck('email')->toArray();
-
-        $recipients = !empty($moderators) ? $moderators : [config('mail.from.address')];
-
-        Mail::to($recipients)->send(new ArticleMail($article));
+        VeryLongJob::dispatch($article);
 
         return redirect()->route('article.index');
     }
