@@ -9,14 +9,21 @@ use App\Models\User;
 use App\Notifications\NewArticleNotify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('viewAny', Article::class);
-        $articles = Article::latest()->paginate(5);
+
+        $page = (int) $request->input('page', 1);
+
+        $articles = Cache::remember('articles_page_' . $page, 3000, function () {
+            return Article::latest()->paginate(5);
+        });
+
         return view('articles.index', ['articles' => $articles]);
     }
 
@@ -42,6 +49,11 @@ class ArticleController extends Controller
         $article->shortDesc = $request->shortDesc ?? '';
         $article->desc = $request->desc;
         $article->save();
+
+        $totalPages = (int) ceil(Article::count() / 5) + 1;
+        for ($page = 1; $page <= $totalPages; $page++) {
+            Cache::forget('articles_page_' . $page);
+        }
 
         $readers = User::where('id', '!=', Auth::id())
             ->whereHas('role', function ($query) {
@@ -72,13 +84,23 @@ class ArticleController extends Controller
             }
         }
 
-        $comments = $article->comments()
-            ->where('accept', true)
-            ->with('user')
-            ->latest()
-            ->get();
+        $data = Cache::rememberForever('article_show_' . $article->id, function () use ($article) {
+            $comments = $article->comments()
+                ->where('accept', true)
+                ->with('user')
+                ->latest()
+                ->get();
 
-        return view('articles.show', ['article' => $article, 'comments' => $comments]);
+            return [
+                'article' => $article,
+                'comments' => $comments,
+            ];
+        });
+
+        return view('articles.show', [
+            'article' => $data['article'],
+            'comments' => $data['comments'],
+        ]);
     }
 
     public function edit(Article $article)
@@ -103,6 +125,8 @@ class ArticleController extends Controller
         $article->desc = $request->desc;
         $article->save();
 
+        Cache::flush();
+
         return redirect()->route('article.show', ['article' => $article->id]);
     }
 
@@ -112,6 +136,8 @@ class ArticleController extends Controller
 
         $article->comments()->delete();
         $article->delete();
+
+        Cache::flush();
 
         return redirect()->route('article.index');
     }

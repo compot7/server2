@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
@@ -33,6 +34,8 @@ class CommentController extends Controller
 
         $comment->accept = true;
         $comment->save();
+
+        Cache::forget('article_show_' . $comment->article_id);
 
         return redirect()
             ->route('comment.moderation')
@@ -100,6 +103,8 @@ class CommentController extends Controller
         $comment->text = $request->text;
         $comment->save();
 
+        Cache::forget('article_show_' . $comment->article_id);
+
         return redirect()->route('article.show', ['article' => $comment->article_id]);
     }
 
@@ -109,6 +114,8 @@ class CommentController extends Controller
 
         $articleId = $comment->article_id;
         $comment->delete();
+
+        Cache::forget('article_show_' . $articleId);
 
         return redirect()->route('article.show', ['article' => $articleId]);
     }
